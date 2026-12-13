@@ -18,7 +18,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageTk
 import cameras
 from engine import DETECTOR_MODEL, RECOGNIZER_MODEL, FaceEngine, FaceStore, to_percent
 from glass import backdrop, glass, paste, rounded_mask, tint
+from paths import BUNDLE
 from watcher import FRAME_H, FRAME_W, Watcher
+
+ICON = BUNDLE / "assets" / "icon.png"
 
 START_W, START_H, MIN_W, MIN_H = 1240, 760, 1000, 640
 GOOD_SAMPLES = 5
@@ -144,6 +147,12 @@ class App:
         self.size, self.pending_build, self.backdrop = (START_W, START_H), None, None
 
         root.title("Face Recognizer")
+        self.logo = None
+        if ICON.exists():
+            self.window_icon = tk.PhotoImage(file=str(ICON)).subsample(8)  # 128 px
+            root.iconphoto(True, self.window_icon)
+            logo = cv2.imread(str(ICON), cv2.IMREAD_UNCHANGED)
+            self.logo = cv2.resize(logo, (40, 40), interpolation=cv2.INTER_AREA)
         root.geometry(f"{START_W}x{START_H}")
         root.minsize(MIN_W, MIN_H)
         self.base_size = None
@@ -295,8 +304,12 @@ class App:
 
     def build_sidebar(self):
         cv2.line(self.static, (88, 18), (88, self.size[1] - 18), (230, 228, 226), 1)
-        cv2.circle(self.static, (48, 46), 14, ACCENT, -1, cv2.LINE_AA)
-        cv2.circle(self.static, (48, 46), 7, WHITE, 2, cv2.LINE_AA)
+        if self.logo is not None:
+            region = self.static[26:66, 28:68]
+            alpha = self.logo[:, :, 3:4].astype(np.uint16)
+            region[:] = ((self.logo[:, :, :3] * alpha + region * (255 - alpha)) // 255).astype(np.uint8)
+        else:
+            cv2.circle(self.static, (48, 46), 14, ACCENT, -1, cv2.LINE_AA)
         for index, (key, label, _) in enumerate(PAGES):
             y = 82 + index * 64
             on = key == self.page
