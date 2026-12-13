@@ -2,3 +2,6 @@
 __pycache__/
 faces.db
 cameras.json
+release/
+build/
+dist/

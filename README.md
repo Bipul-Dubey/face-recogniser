@@ -33,49 +33,37 @@
 
 ## Build an app to share (no Python needed by the people you share it with)
 
-Build on each system for that system: a Mac cannot build the Windows .exe, and Windows
-cannot build the Mac app. Copy this project folder (with `models/`) to each computer first.
-The build installs what it needs (including PyInstaller) and takes a few minutes.
+One command per system. Add `--macos`, `--windows` or `--linux` to say which one (it must match the computer you're on; without a flag it builds for this computer). It produces a single file in `release/` and deletes the temporary
+build files. Build on each system for that system (a Mac cannot build the Windows .exe).
+Copy this project folder (with `models/`) to each computer first. It takes a few minutes.
 
-### macOS
-    cd ~/Desktop/my_work/face-recognizer
-    /opt/homebrew/bin/python3.12 -m venv .venv
-    source .venv/bin/activate
-    python build.py
-Result: `dist/Face Recognizer.app`, and `dist/FaceRecognizer-macos-<chip>.zip` to share.
-First launch: right-click the app and choose **Open** (it is not signed).
+| System | Run in the project folder | You get |
+|---|---|---|
+| macOS | `source .venv/bin/activate && python build.py` | `release/FaceRecognizer-macos.dmg` |
+| Windows | `.venv\Scripts\activate && python build.py` | `release\FaceRecognizer-windows.exe` |
+| Linux | `source .venv/bin/activate && python build.py` | `release/FaceRecognizer-linux` |
 
-### Windows (Command Prompt or PowerShell)
-Install Python 3.12 from python.org first, with "tcl/tk" and "Add to PATH" ticked.
-    cd path\to\face-recognizer
-    py -3.12 -m venv .venv
-    .venv\Scripts\activate
-    python build.py
-Result: `dist\FaceRecognizer\FaceRecognizer.exe`, and `dist\FaceRecognizer-windows-amd64.zip`
-to share. People unzip it and double-click `FaceRecognizer.exe`. If Windows shows
-"Windows protected your PC", click **More info → Run anyway** (it is not signed).
+First-time setup of `.venv` on each system:
+- macOS: `/opt/homebrew/bin/python3.12 -m venv .venv` (needs `brew install python-tk@3.12`)
+- Windows: install Python 3.12 from python.org (tick "tcl/tk" and "Add to PATH"), then `py -3.12 -m venv .venv`
+- Linux: `sudo apt install python3-venv python3-tk`, then `python3 -m venv .venv`
 
-### Linux (Ubuntu / Debian)
-    sudo apt install python3-venv python3-tk
-    cd ~/face-recognizer
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python build.py
-Result: `dist/FaceRecognizer/FaceRecognizer`, and `dist/FaceRecognizer-linux-x86_64.tar.gz`
-to share. People extract it and run `./FaceRecognizer`.
+### Using the shared file
+- macOS: open the .dmg and drag **Face Recognizer** to Applications. First launch: right-click → **Open** (not signed).
+- Windows: double-click the .exe. If "Windows protected your PC" appears: **More info → Run anyway** (not signed).
+- Linux: `chmod +x FaceRecognizer-linux && ./FaceRecognizer-linux`
+- The single-file .exe and Linux app take a few seconds to start, because they unpack themselves first.
 
-### What to share
-Share only the .zip or .tar.gz from `dist/`. It contains the app and the face models, not your
-source files. (Python apps can be partly unpacked by a determined person; the code is not
-shown as plain files, but it is not fully hidden either.)
+The file contains the app and face models, not your source files. (Python apps can be partly
+unpacked by a determined person, so the code is not fully hidden.)
 
 ### Where a built app keeps its data
 - macOS: `~/Library/Application Support/Face Recognizer/`
 - Windows: `%APPDATA%\Face Recognizer\`
 - Linux: `~/.local/share/face-recognizer/`
 
-Each person who installs it starts with no registered faces. Running from source
-(`python app.py`) keeps using `faces.db` in this folder.
+Each person starts with no registered faces. Running from source (`python app.py`) keeps using
+`faces.db` in this folder.
 
 ## Troubleshooting
 - No camera image: click "Allow camera", or System Settings > Privacy & Security > Camera.
